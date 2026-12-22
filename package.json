@@ -2,7 +2,7 @@
 	"name": "open-remote-ssh",
 	"displayName": "Open Remote - SSH",
 	"description": "Use any remote machine with a SSH server as your development environment.",
-	"version": "0.5.0",
+	"version": "0.6.2",
 	"publisher": "jeanp413",
 	"repository": {
 		"type": "git",
@@ -45,7 +45,7 @@
 		"update:deps": "taze --all",
 		"update:dts": "npx vscode-dts dev && npx vscode-dts main",
 		"vscode:prepublish": "npm run build",
-		"watch:src": "tsc-watch -p . --onSuccess 'npm run bundle:dev'",
+		"watch:src": "tsc-watch -p . --onSuccess \"npm run bundle:dev\"",
 		"watch:test": "tsc-watch -p test"
 	},
 	"dependencies": {
@@ -106,11 +106,31 @@
 		"configuration": {
 			"title": "Remote - SSH",
 			"properties": {
+				"remote.SSH.path": {
+					"type": "string",
+					"description": "An absolute path to the SSH executable. When empty, it will use \"ssh\" on the path or in common install locations.",
+					"default": "",
+					"scope": "application"
+				},
 				"remote.SSH.configFile": {
 					"type": "string",
 					"description": "The absolute file path to a custom SSH config file.",
 					"default": "",
 					"scope": "application"
+				},
+				"remote.SSH.connectionBackend": {
+					"type": "string",
+					"description": "Select the backend used for SSH connections. The native backend is additive and intentionally left opt-in.",
+					"default": "ssh2",
+					"scope": "application",
+					"enum": [
+						"ssh2",
+						"native"
+					],
+					"enumDescriptions": [
+						"Use the existing ssh2 js library backend.",
+						"Use the native OpenSSH binary."
+					]
 				},
 				"remote.SSH.connectTimeout": {
 					"type": "number",
@@ -230,6 +250,22 @@
 						"Modify the commit of the remote server.",
 						"The remote server won't validate the client.",
 						"The remote server and client's commits must match. (default)"
+					]
+				},
+				"remote.SSH.localServerDownload": {
+					"type": "string",
+					"description": "Whether the extension can download the VS Code Server on the client and transfer it to the host with scp, instead of downloading it on the host.\n- auto: The server will first be downloaded on the host, and if that fails, will fall back to downloading locally\n- always: The server will only be downloaded locally and transferred to the host\n- off: The server will only be downloaded on the host",
+					"scope": "application",
+					"default": "autor",
+					"enum": [
+						"auto",
+						"always",
+						"off"
+					],
+					"enumDescriptions": [
+						"The server will first be downloaded on the host, and if that fails, will fall back to downloading locally",
+						"The server will only be downloaded locally and transferred to the host",
+						"The server will only be downloaded on the host"
 					]
 				}
 			}
@@ -485,6 +521,9 @@
 		"Other"
 	],
 	"overrides": {
+		"@azure/identity": {
+			"@azure/msal-node": "7.1.1"
+		},
 		"@octokit/request": {
 			"content-type": "2.1.0"
 		},
@@ -498,7 +537,7 @@
 			"source-map-js": "1.2.2"
 		},
 		"release-it": {
-			"undici": "7.30.0"
+			"undici": "7.30.1"
 		}
 	},
 	"allowScripts": {
